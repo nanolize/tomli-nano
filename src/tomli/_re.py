@@ -4,116 +4,53 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone, tzinfo
+from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache
 import re
 
-TYPE_CHECKING = False
-if TYPE_CHECKING:
-    from typing import Any, Final
+# Groups: hour, minute, optional second, optional fraction cut to microseconds.
+_TIME = r"([01][0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9])(?:\.([0-9]{1,6})[0-9]*)?)?"
 
-    from ._types import ParseFloat
 
-_TIME_RE_STR: Final = r"""
-([01][0-9]|2[0-3])             # hours
-:([0-5][0-9])                  # minutes
-(?:
-    :([0-5][0-9])              # optional seconds
-    (?:\.([0-9]{1,6})[0-9]*)?  # optional fractions of a second
-)?
-"""
+def _digits(charset: str) -> str:
+    return f"{charset}(?:_?{charset})*"
 
-RE_NUMBER: Final = re.compile(
-    r"""
-0
-(?:
-    x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*   # hex
-    |
-    b[01](?:_?[01])*                 # bin
-    |
-    o[0-7](?:_?[0-7])*               # oct
+
+_DEC = _digits("[0-9]")
+# A float has a non-empty group 1 (fraction, exponent) or a group 2.
+RE_NUMBER = re.compile(
+    f"0(?:x{_digits('[0-9A-Fa-f]')}|b{_digits('[01]')}|o{_digits('[0-7]')})"
+    rf"|[+-]?(?:0|[1-9](?:_?[0-9])*)((?:\.{_DEC})?(?:[eE][+-]?{_DEC})?)"
+    "|[+-]?(inf|nan)"
 )
-|
-[+-]?(?:0|[1-9](?:_?[0-9])*)         # dec, integer part
-(?P<floatpart>
-    (?:\.[0-9](?:_?[0-9])*)?         # optional fractional part
-    (?:[eE][+-]?[0-9](?:_?[0-9])*)?  # optional exponent part
+RE_LOCALTIME = re.compile(_TIME)
+RE_DATETIME = re.compile(
+    "([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+    f"(?:[Tt ]{_TIME}(?:([Zz])|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))?)?"
 )
-""",
-    flags=re.VERBOSE,
-)
-RE_LOCALTIME: Final = re.compile(_TIME_RE_STR, flags=re.VERBOSE)
-RE_DATETIME: Final = re.compile(
-    rf"""
-([0-9]{{4}})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])  # date, e.g. 1988-10-27
-(?:
-    [Tt ]
-    {_TIME_RE_STR}
-    (?:([Zz])|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))?  # optional time offset
-)?
-""",
-    flags=re.VERBOSE,
-)
+# The next character that cannot be taken literally in a basic string.
+RE_BASIC_SPECIAL = re.compile('["\\\\\x00-\x08\n-\x1f\x7f]')
+RE_MULTILINE_SPECIAL = re.compile('["\\\\\x00-\x08\x0b-\x1f\x7f]')
 
 
-def match_to_datetime(match: re.Match[str]) -> datetime | date:
-    """Convert a `RE_DATETIME` match to `datetime.datetime` or `datetime.date`.
-
-    Raises ValueError if the match does not correspond to a valid date
-    or datetime.
-    """
-    (
-        year_str,
-        month_str,
-        day_str,
-        hour_str,
-        minute_str,
-        sec_str,
-        micros_str,
-        zulu_time,
-        offset_sign_str,
-        offset_hour_str,
-        offset_minute_str,
-    ) = match.groups()
-    year, month, day = int(year_str), int(month_str), int(day_str)
-    if hour_str is None:
-        return date(year, month, day)
-    hour, minute = int(hour_str), int(minute_str)
-    sec = int(sec_str) if sec_str else 0
-    micros = int(micros_str.ljust(6, "0")) if micros_str else 0
-    if offset_sign_str:
-        tz: tzinfo | None = cached_tz(
-            offset_hour_str, offset_minute_str, offset_sign_str
-        )
-    elif zulu_time:
-        tz = timezone.utc
-    else:  # local date-time
-        tz = None
-    return datetime(year, month, day, hour, minute, sec, micros, tzinfo=tz)
-
-
-# No need to limit cache size. This is only ever called on input
-# that matched RE_DATETIME, so there is an implicit bound of
-# 24 (hours) * 60 (minutes) * 2 (offset direction) = 2880.
-@lru_cache(maxsize=None)
-def cached_tz(hour_str: str, minute_str: str, sign_str: str) -> timezone:
-    sign = 1 if sign_str == "+" else -1
-    return timezone(
-        timedelta(
-            hours=sign * int(hour_str),
-            minutes=sign * int(minute_str),
-        )
+def to_time(hour: str, minute: str, sec: str | None, fraction: str | None) -> time:
+    return time(
+        int(hour), int(minute), int(sec or 0), int((fraction or "").ljust(6, "0"))
     )
 
 
-def match_to_localtime(match: re.Match[str]) -> time:
-    hour_str, minute_str, sec_str, micros_str = match.groups()
-    sec = int(sec_str) if sec_str else 0
-    micros = int(micros_str.ljust(6, "0")) if micros_str else 0
-    return time(int(hour_str), int(minute_str), sec, micros)
+@lru_cache(maxsize=None)
+def cached_tz(hour: str, minute: str, sign: str) -> timezone:
+    return timezone(timedelta(hours=int(sign + hour), minutes=int(sign + minute)))
 
 
-def match_to_number(match: re.Match[str], parse_float: ParseFloat) -> Any:
-    if match.group("floatpart"):
-        return parse_float(match.group())
-    return int(match.group(), 0)
+def to_datetime(match: re.Match[str]) -> datetime | date:
+    """Raises ValueError for a day that does not exist."""
+    year, month, day, hour, minute, sec, fraction, zulu, sign, tz_hour, tz_minute = (
+        match.groups()
+    )
+    day_ = date(int(year), int(month), int(day))
+    if hour is None:
+        return day_
+    tz = cached_tz(tz_hour, tz_minute, sign) if sign else timezone.utc if zulu else None
+    return datetime.combine(day_, to_time(hour, minute, sec, fraction), tz)

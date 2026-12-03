@@ -9,18 +9,14 @@ with atheris.instrument_imports():
 
     import tomli
 
-# Disable any caching used so that the same lines of code run
-# on a given input consistently.
+# Without the cache every input runs the same lines of code.
 tomli._re.cached_tz = tomli._re.cached_tz.__wrapped__
 
-# Suppress all warnings.
 warnings.simplefilter("ignore")
 
 
 def test_one_input(input_bytes: bytes) -> None:
-    # We need a Unicode string, not bytes
-    fdp = atheris.FuzzedDataProvider(input_bytes)
-    data = fdp.ConsumeUnicode(sys.maxsize)
+    data = atheris.FuzzedDataProvider(input_bytes).ConsumeUnicode(sys.maxsize)
 
     try:
         toml_obj = tomli.loads(data)
@@ -51,27 +47,27 @@ def test_one_input(input_bytes: bytes) -> None:
 
 
 def print_err(data):
-    codepoints = [hex(ord(x)) for x in data]
+    codepoints = [hex(ord(char)) for char in data]
     sys.stderr.write(f"Input was {type(data)}:\n{data}\nCodepoints:\n{codepoints}\n")
     sys.stderr.flush()
 
 
 def normalize_toml_obj(toml_obj: dict) -> None:
-    """Make NaNs equal when compared (without using recursion)."""
-    to_process = [toml_obj]
-    while to_process:
-        cont = to_process.pop()
-        for k, v in cont.items() if isinstance(cont, dict) else enumerate(cont):
-            if isinstance(v, float) and isnan(v):
-                cont[k] = "nan"
-            elif isinstance(v, (dict, list)):
-                to_process.append(v)
+    """Replace NaNs, which never compare equal, by "nan"; iterative, because
+    documents can nest deeper than the recursion limit."""
+    containers = [toml_obj]
+    for container in containers:
+        is_dict = isinstance(container, dict)
+        for key, value in container.items() if is_dict else enumerate(container):
+            if isinstance(value, float) and isnan(value):
+                container[key] = "nan"
+            elif isinstance(value, (dict, list)):
+                containers.append(value)
 
 
 def main():
-    # For possible options, see https://llvm.org/docs/LibFuzzer.html#options
-    fuzzer_options = sys.argv
-    atheris.Setup(fuzzer_options, test_one_input)
+    # sys.argv carries the libFuzzer options.
+    atheris.Setup(sys.argv, test_one_input)
     atheris.Fuzz()
 
 

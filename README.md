@@ -1,3 +1,12 @@
+> [!IMPORTANT]
+> **This repository is a [*nanolized*](https://nanolize.github.io/nanolize-project-page/) rewrite of [`hukkin/tomli`](https://github.com/hukkin/tomli/tree/43a86ade8b795c6ef9b4ec53372a607cd1ed426f)** (`43a86ade`).
+> **−46.7% rewritten tokens** (`13,185 → 7,026`) · **9 / 9 capabilities kept** (`scope=all`) · **17 / 17 frozen behavior checks pass** · **3 / 3 installation checks pass**
+>
+> 👉 **Read [`README_NANO.md`](README_NANO.md)** for full nanolization metrics, verification evidence, differences from upstream, and known gaps.
+> The original upstream README is preserved below.
+
+---
+
 [![Build Status](https://github.com/hukkin/tomli/actions/workflows/tests.yaml/badge.svg?branch=master)](https://github.com/hukkin/tomli/actions?query=workflow%3ATests+branch%3Amaster+event%3Apush)
 [![PyPI version](https://img.shields.io/pypi/v/tomli)](https://pypi.org/project/tomli)
 

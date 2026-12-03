@@ -1,15 +1,13 @@
 import os
 
-from setuptools import setup  # type: ignore[import-untyped]
+from setuptools import setup
 
+ext_modules = []
 if os.environ.get("TOMLI_USE_MYPYC") == "1":
     import glob
 
     from mypyc.build import mypycify
 
-    files = glob.glob("src/**/*.py", recursive=True)
-    ext_modules = mypycify(files)
-else:
-    ext_modules = []
+    ext_modules = mypycify(glob.glob("src/**/*.py", recursive=True))
 
 setup(ext_modules=ext_modules)
