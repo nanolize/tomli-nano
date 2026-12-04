@@ -1,14 +1,14 @@
 # tomli-nano
 
-[![nanolized by nanolize](https://img.shields.io/badge/nanolized_by-nanolize-76B900?style=flat&labelColor=050607)](https://nanolize.github.io/nanolize-project-page/)
+[![nanolized by nanolize](https://img.shields.io/badge/nanolized_by-nanolize-76B900?style=flat&labelColor=050607)](https://nvlabs.github.io/nanolize/)
 [![Upstream](https://img.shields.io/badge/upstream-hukkin%2Ftomli%4043a86ade-050607?style=flat&labelColor=16181B)](https://github.com/hukkin/tomli/tree/43a86ade8b795c6ef9b4ec53372a607cd1ed426f)
 [![Rewritten Tokens](https://img.shields.io/badge/rewritten_tokens-%E2%88%9246.7%25-76B900?style=flat&labelColor=050607)](#2-size--scope-breakdown)
 [![Behavior Checks](https://img.shields.io/badge/behavior_checks-17%2F17_pass-76B900?style=flat&labelColor=050607)](#3-verification--benchmarks)
 [![License](https://img.shields.io/badge/license-MIT-4C7614?style=flat&labelColor=050607)](LICENSE)
 
-A [*nanolize*](https://nanolize.github.io/nanolize-project-page/) rewrite of [`hukkin/tomli`](https://github.com/hukkin/tomli/tree/43a86ade8b795c6ef9b4ec53372a607cd1ed426f) at commit `43a86ade` — **46.7% fewer rewritten tokens** (`13,185 → 7,026`, `−39.0%` code lines), keeping all **9 / 9 capabilities** and passing all **17 / 17 frozen behavior checks** (`237` test cases) and **3 / 3 installation checks**.
+A [*nanolize*](https://nvlabs.github.io/nanolize/) rewrite of [`hukkin/tomli`](https://github.com/hukkin/tomli/tree/43a86ade8b795c6ef9b4ec53372a607cd1ed426f) at commit `43a86ade` — **46.7% fewer rewritten tokens** (`13,185 → 7,026`, `−39.0%` code lines), keeping all **9 / 9 capabilities** and passing all **17 / 17 frozen behavior checks** (`237` test cases) and **3 / 3 installation checks**.
 
-> The original upstream README is preserved in [`README.md`](README.md). To inspect the exact rewrite diff against the upstream snapshot, run `git diff HEAD~1 HEAD`.
+> The original upstream README is preserved in [`README.md`](README.md). To inspect the exact rewrite diff against the upstream snapshot, run `git diff cd717f8f 8e5a9f7a` (the upstream snapshot and the rewrite, the first two commits of this repository).
 
 ---
 
@@ -28,6 +28,7 @@ A [*nanolize*](https://nanolize.github.io/nanolize-project-page/) rewrite of [`h
 | **Installation Checks** | **3 / 3 passed** (build, install, import) |
 | **Performance Criteria** | Not measured (`performance=off`) |
 | **Run Status** | `succeeded` (no gaps; see [Section 4](#4-verification-scope--known-gaps)) |
+| **Run Cost & Wall Time** | `$34.70` · `30min` |
 | **Harness & Agent** | *nanolize* (`main@e79de5dd`, v0.8.0) · Claude Fable 5.2 (`effort=high`, `scope=all`, `unattended=on`, `pair=on`, `parallel=on`, `untested=rewrite`) · `2026-12-02` |
 
 ---
@@ -53,6 +54,7 @@ Measured across source and configuration files (excluding tests; tiktoken `cl100
 | **Frozen behavior checks** | **17 / 17 pass** | `237` test cases (`6` designed test files + `3` scenario files with `90` cases under `tests/nanolize_contracts/`, plus full upstream TOML compliance test suite) |
 | **Installation checks** | **3 / 3 pass** | Package builds, installs, and imports `tomli` cleanly |
 | **Performance criteria** | Not measured | `performance=off` for the 2026-12-02 benchmark batch |
+| **Run cost & wall time** | `$34.70` · `30min` | End-to-end *nanolize* rewrite run (queueing not counted) |
 
 ---
 
@@ -117,15 +119,15 @@ python -m unittest discover -s tests
 - **Rewritten modules**: Core parser (`_parser.py`, `_re.py`, `_types.py`) and auxiliary scripts rewritten cleanly (`1,124 → 686` lines, `−39.0%`; `13,185 → 7,026` tokens, `−46.7%`) while maintaining full TOML 1.0/1.1 compliance.
 - **Non-functional repo files trimmed**: `.github/`, `.pre-commit-config.yaml`, `.flake8`, `.bumpversion.cfg`, `CHANGELOG.md`, `MANIFEST.in`, `tomllib.md`, and `zizmor.yaml` were removed during nanolization.
 - **Preserved documentation**: Upstream [`README.md`](README.md) is kept at the repository root with a top notice linking here, and [`LICENSE`](LICENSE) / [`LICENSE-HEADER`](LICENSE-HEADER) are preserved verbatim.
-- **Inspecting exact changes**: Commit 1 (`HEAD~1`) is the unmodified upstream snapshot at `43a86ade`; Commit 2 (`HEAD`) applies the nanolized rewrite and documentation.
+- **Inspecting exact changes**: Commit 1 (`cd717f8f`) is the unmodified upstream snapshot at `43a86ade`; Commit 2 (`8e5a9f7a`) applies the nanolized rewrite and documentation. Later commits change this document only.
 
 ---
 
 ## 7. About *nanolize*, License & Citation
 
-[*nanolize*](https://nanolize.github.io/nanolize-project-page/) rewrites a repository from scratch into a nano one — cutting code tokens while preserving selected behaviors under frozen verification.
+[*nanolize*](https://nvlabs.github.io/nanolize/) rewrites a repository from scratch into a nano one — cutting code tokens while preserving selected behaviors under frozen verification.
 
-- **Project Page**: [nanolize.github.io/nanolize-project-page/](https://nanolize.github.io/nanolize-project-page/)
+- **Project Page**: [nvlabs.github.io/nanolize/](https://nvlabs.github.io/nanolize/)
 - **Documentation**: [ggeeyyi.github.io/nanolize-docs/](https://ggeeyyi.github.io/nanolize-docs/)
 - **Organization**: [github.com/nanolize](https://github.com/nanolize)
 
